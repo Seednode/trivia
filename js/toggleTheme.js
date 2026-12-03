@@ -12,7 +12,7 @@
         save.disabled = saving || !selected() || selected() === saved;
     }
     radios.forEach(radio => radio.addEventListener("change", () => {
-        status.textContent = selected() === saved ? "" : "Unsaved changes";
+        status.textContent = "";
         status.dataset.state = "";
         update();
     }));
@@ -32,7 +32,7 @@
             saved = value;
             status.textContent = "Appearance saved.";
         } catch {
-            status.textContent = "Could not save appearance. Please try again.";
+            status.textContent = "Could not save appearance.";
             status.dataset.state = "error";
         } finally {
             saving = false;
