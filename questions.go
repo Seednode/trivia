@@ -166,6 +166,7 @@ func getQuestionTemplate() string {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="Description" content="A very basic trivia webapp." />
     <title>Trivia</title>
+    <link rel="preload" href="/css/AtkinsonHyperlegibleNext.ttf?v=92a357554bdc" as="font" type="font/ttf" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <style>.footer {background-color:{{.Color}};}</style>
