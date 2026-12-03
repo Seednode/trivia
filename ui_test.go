@@ -34,13 +34,14 @@ func TestQuestionUI(t *testing.T) {
 			"id=\"previous-question\"", "aria-keyshortcuts=\"ArrowLeft\" disabled",
 			"aria-label=\"Question navigation\" hidden",
 			"id=\"navigation-guide\" hidden", "Swipe right for previous question",
-			"Left arrow: previous question", "<noscript>",
+			"Left arrow: previous question", "<noscript>", "<title>Trivia</title>",
+			"src=\"/favicons/apple-touch-icon.webp\"", "Swipe right</span>", "Swipe left</span>",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
 			}
 		}
-		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code"} {
+		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code", "Random question</title>", "brand-mark", "brand-period"} {
 			if strings.Contains(rendered.String(), unwanted) {
 				t.Errorf("unexpected nonessential copy %q", unwanted)
 			}
@@ -79,12 +80,13 @@ func TestSettingsUI(t *testing.T) {
 		"id=\"category-search\"", "value=\"lightMode\" checked",
 		"id=\"category-status\"", "id=\"theme-status\"",
 		"id=\"show-navigation\"", "Show navigation buttons",
+		"src=\"/favicons/apple-touch-icon.webp\"",
 	} {
 		if !strings.Contains(rendered.String(), expected) {
 			t.Errorf("missing %q", expected)
 		}
 	}
-	for _, unwanted := range []string{"Make it yours", "Choose what you want to play", "Choose which topics", "Pick the theme"} {
+	for _, unwanted := range []string{"Make it yours", "Choose what you want to play", "Choose which topics", "Pick the theme", "brand-mark", "brand-period"} {
 		if strings.Contains(rendered.String(), unwanted) {
 			t.Errorf("unexpected nonessential copy %q", unwanted)
 		}
