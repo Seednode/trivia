@@ -179,7 +179,7 @@ svg { flex: none; }
   padding-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
   padding-left: max(var(--play-gutter), calc(env(safe-area-inset-left) + 1rem));
   padding-right: max(var(--play-gutter), calc(env(safe-area-inset-right) + 1rem));
-  background: rgba(0, 0, 0, .48);
+  background: rgba(0, 0, 0, .94);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -325,6 +325,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .trivia-row :is(img, video, svg):not(.trivia-row-color, .trivia-chevron) { max-width: 100%; height: auto; }
 .trivia-row :is(pre, table) { display: block; max-width: 100%; overflow: auto; }
 .trivia-row pre { white-space: pre; }
+.card-navigation { width: min(100%, 32rem); max-width: 32rem; margin-top: 0; }
 .new-card { width: min(100%, 22rem); min-height: 3.25rem; font-size: 1rem; }
 .card-empty { text-align: center; color: var(--muted); }
 @media (max-width: 44rem) {

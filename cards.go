@@ -24,6 +24,7 @@ type CardRow struct {
 }
 
 type CardPage struct {
+	ShowNavigation bool
 	Version  string
 	Theme    string
 	Settings bool
@@ -132,6 +133,7 @@ func getCardTemplate() string {
     <title>Trivia</title>
     <link rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
+    <script src="/js/toggleAnswer.js" defer></script>
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.webp" />
     <link rel="icon" type="image/webp" sizes="32x32" href="/favicons/favicon-32x32.webp" />
     <link rel="icon" type="image/webp" sizes="16x16" href="/favicons/favicon-16x16.webp" />
@@ -154,7 +156,7 @@ func getCardTemplate() string {
         {{if .Settings}}<a class="button secondary nav-button" href="/settings?mode=card">Settings <span aria-hidden="true">⚙</span></a>{{end}}
       </div>
     </header>
-    <main class="play-layout card-layout">
+    <main class="play-layout card-layout" id="main" data-mode="card">
       {{if .Rows}}
       <article class="trivia-sheet" aria-label="Trivia card">
         {{range .Rows}}
@@ -174,7 +176,21 @@ func getCardTemplate() string {
       {{else}}
       <p class="card-empty">No questions available in the selected categories.</p>
       {{end}}
-      <a class="button primary new-card" href="/card">New card <span aria-hidden="true">→</span></a>
+      <nav class="question-navigation card-navigation" id="navigation-buttons" aria-label="Card navigation" {{if not .ShowNavigation}}hidden{{end}}>
+        <button type="button" class="button secondary previous-button" id="previous-question" aria-keyshortcuts="ArrowLeft" disabled><span aria-hidden="true">←</span> Previous</button>
+        <a class="button secondary next-button" id="next-question" href="/card" aria-keyshortcuts="ArrowRight N">Next <span aria-hidden="true">→</span></a>
+      </nav>
+      {{if not .ShowNavigation}}<noscript><a class="button primary new-card" href="/card">New card <span aria-hidden="true">→</span></a></noscript>{{end}}
+      <div class="navigation-guide" id="navigation-guide" hidden>
+        <div class="keyboard-guide" role="img" aria-label="Left arrow: previous card. Right arrow: next card.">
+          <span class="guide-item" aria-hidden="true"><kbd>←</kbd><span>Previous</span></span>
+          <span class="guide-item" aria-hidden="true"><kbd>→</kbd><span>Next</span></span>
+        </div>
+        <div class="swipe-guide" role="img" aria-label="Swipe right for previous card; swipe left for next card.">
+          <span class="guide-item swipe-item" aria-hidden="true"><svg width="70" height="38" viewBox="0 0 70 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3" class="swipe-origin"/><path d="M16 10h34m-6-6 6 6-6 6"/><g transform="translate(54 2)"><path d="M0 22V8a2.5 2.5 0 0 1 5 0v7l7 2a4 4 0 0 1 3 4v4l-2 5H4l-5-6a2.5 2.5 0 0 1 3-4l3 2" fill="var(--background)" stroke-linejoin="round"/></g></svg><span class="swipe-direction">Swipe right</span><span>Previous</span></span>
+          <span class="guide-item swipe-item" aria-hidden="true"><svg width="70" height="38" viewBox="0 0 70 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="10" r="3" class="swipe-origin"/><path d="M54 10H20m6-6-6 6 6 6"/><g transform="translate(16 2)"><path d="M0 22V8a2.5 2.5 0 0 1 5 0v7l7 2a4 4 0 0 1 3 4v4l-2 5H4l-5-6a2.5 2.5 0 0 1 3-4l3 2" fill="var(--background)" stroke-linejoin="round"/></g></svg><span class="swipe-direction">Swipe left</span><span>Next</span></span>
+        </div>
+      </div>
     </main>
   </body>
 </html>`
@@ -188,6 +204,7 @@ func renderCard(w http.ResponseWriter, r *http.Request, tpl *template.Template, 
 
 	if err := tpl.Execute(w, CardPage{
 		Version: ReleaseVersion, Theme: getTheme(r), Settings: settings, Rows: rows,
+		ShowNavigation: getNavigationButtons(r),
 	}); err != nil {
 		errorChannel <- err
 	}
