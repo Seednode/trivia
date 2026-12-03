@@ -1,26 +1,183 @@
 "use strict";
 
-// The disclosure works without JavaScript. These are optional shortcuts.
-const disclosure = document.getElementById("answer-disclosure");
-const question = document.getElementById("question");
-const next = document.getElementById("next-question");
-if (disclosure && question && next) {
-    question.dataset.clickable = "";
-    question.addEventListener("click", event => {
-        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-            event.target.closest("a, button, input, select, textarea, label, summary, [contenteditable], video, audio") ||
-            window.getSelection()?.toString()) return;
-        next.click();
+(() => {
+    const disclosure = document.getElementById("answer-disclosure");
+    const previous = document.getElementById("previous-question");
+    const next = document.getElementById("next-question");
+    const surface = document.getElementById("main");
+    if (!disclosure || !previous || !next || !surface) return;
+
+    // The URL remains the server's canonical question URL. Keep the trail
+    // in this tab only; a history entry records its position for reloads
+    // and browser Back/Forward. Never use browser Back to leave the app.
+    const storageKey = "trivia.questionTrail.v1";
+    const isQuestionURL = url => typeof url === "string" && /^\/q\/[^/?#]+$/.test(url);
+    const validTrail = value => value && typeof value.id === "string" &&
+        Array.isArray(value.urls) && value.urls.length > 0 && value.urls.every(isQuestionURL);
+    let trail;
+    let index;
+    let navigating = false;
+    let storageAvailable = true;
+
+    function readTrail() {
+        try {
+            const data = JSON.parse(sessionStorage.getItem(storageKey));
+            return validTrail(data) ? data : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeTrail(value) {
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify(value));
+            return true;
+        } catch {
+            storageAvailable = false;
+            return false;
+        }
+    }
+
+    function freshTrail() {
+        return {id: Date.now().toString(36) + Math.random().toString(36).slice(2), urls: [location.pathname]};
+    }
+
+    function entryMatches(entry, saved) {
+        return entry && saved && entry.id === saved.id &&
+            Number.isInteger(entry.index) && saved.urls[entry.index] === location.pathname;
+    }
+
+    function matchesPending(pending, saved) {
+        if (!pending || !Number.isInteger(pending.index) ||
+            Date.now() - pending.time > 30000 || pending.index < 0 ||
+            pending.index > saved.urls.length) return false;
+        if (pending.target === "/") {
+            if (pending.index !== saved.urls.length) return false;
+        } else if (saved.urls[pending.index] !== location.pathname ||
+            pending.target !== location.pathname) return false;
+        // Referrer can be suppressed by the browser; when present, check
+        // that the navigation originated at the recorded question.
+        return !document.referrer || document.referrer === pending.source;
+    }
+
+    function syncControls() {
+        previous.disabled = !storageAvailable || index <= 0;
+        next.href = storageAvailable && index + 1 < trail.urls.length ? trail.urls[index + 1] : "/";
+    }
+
+    function rememberEntry() {
+        try {
+            history.replaceState({...history.state, triviaQuestion: {id: trail.id, index}}, "");
+        } catch {
+            // The controls still work when history state is unavailable.
+        }
+    }
+
+    function initialize() {
+        navigating = false;
+        const saved = readTrail();
+        const entry = history.state?.triviaQuestion;
+        if (entryMatches(entry, saved)) {
+            trail = saved;
+            index = entry.index;
+        } else if (!entry && saved && matchesPending(saved.pending, saved)) {
+            trail = saved;
+            index = saved.pending.index;
+            if (saved.pending.target === "/") trail.urls.push(location.pathname);
+        } else {
+            trail = freshTrail();
+            index = 0;
+        }
+        delete trail.pending;
+        writeTrail(trail);
+        rememberEntry();
+        syncControls();
+    }
+
+    function navigate(direction) {
+        if (navigating) return;
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || (direction < 0 && !storageAvailable)) return;
+        const target = trail.urls[targetIndex] || "/";
+        navigating = true;
+        if (storageAvailable) {
+            writeTrail({...trail, pending: {
+                index: targetIndex, target, source: location.href, time: Date.now()
+            }});
+        }
+        location.assign(target);
+    }
+
+    initialize();
+    // BFCache restores old DOM and JS state; resync against the latest trail.
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) initialize();
     });
+
+    previous.addEventListener("click", () => navigate(-1));
+    next.addEventListener("click", event => {
+        // Preserve normal link behavior for opening in another tab/window.
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+            event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate(1);
+    });
+
+    const editable = "input, select, textarea, [contenteditable], [role='textbox'], [role='slider'], [role='spinbutton'], video, audio";
     document.addEventListener("keydown", event => {
-        if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-            event.target.closest("a, button, input, select, textarea, summary, [contenteditable], [role='button']")) return;
+        if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey ||
+            event.altKey || event.shiftKey || event.target.closest?.(editable)) return;
         if (event.key === " ") {
+            // Focused native controls must keep their standard Space behavior.
+            if (event.target.closest?.("a, button, summary, [role='button']")) return;
             event.preventDefault();
             disclosure.open = !disclosure.open;
-        } else if (event.key.toLowerCase() === "n") {
+        } else if (event.key === "ArrowLeft") {
+            if (previous.disabled || event.target.closest?.("pre, table")) return;
             event.preventDefault();
-            next.click();
+            navigate(-1);
+        } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "n") {
+            if (event.target.closest?.("pre, table")) return;
+            event.preventDefault();
+            navigate(1);
         }
     });
-}
+
+    // Recognize horizontal single-finger gestures without preventing native
+    // vertical scrolling, pinch zoom, text selection, or control activation.
+    const interactive = "a, button, summary, label, pre, table, " + editable;
+    let touch = null;
+    surface.addEventListener("touchstart", event => {
+        touch = null;
+        if (event.touches.length !== 1 || event.target.closest?.(interactive) ||
+            window.getSelection()?.toString()) return;
+        const finger = event.touches[0];
+        // Leave screen-edge gestures to the browser/OS.
+        if (finger.clientX < 24 || finger.clientX > window.innerWidth - 24) return;
+        touch = {id: finger.identifier, x: finger.clientX, y: finger.clientY};
+    }, {passive: true});
+    surface.addEventListener("touchmove", event => {
+        if (!touch) return;
+        if (event.touches.length !== 1) {
+            touch = null;
+            return;
+        }
+        const finger = event.touches[0];
+        const dx = Math.abs(finger.clientX - touch.x);
+        const dy = Math.abs(finger.clientY - touch.y);
+        if (finger.identifier !== touch.id || (dy > 20 && dy > dx)) touch = null;
+    }, {passive: true});
+    surface.addEventListener("touchcancel", () => { touch = null; }, {passive: true});
+    surface.addEventListener("touchend", event => {
+        const start = touch;
+        touch = null;
+        if (!start || event.touches.length || window.getSelection()?.toString()) return;
+        const finger = Array.from(event.changedTouches).find(item => item.identifier === start.id);
+        if (!finger) return;
+        const dx = finger.clientX - start.x;
+        const dy = finger.clientY - start.y;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        if (dx < 0) navigate(1);
+        else if (!previous.disabled) navigate(-1);
+    }, {passive: true});
+})();

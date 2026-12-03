@@ -37,7 +37,6 @@ svg { flex: none; }
 .question-content pre, .answer-content pre { overflow: auto; font-size: .75em; }
 .question-content table, .answer-content table { display: block; max-width: 100%; overflow-x: auto; }
 .question-content p + p, .answer-content p + p { margin-top: .65em; }
-.question-content[data-clickable] { cursor: pointer; }
 .answer-disclosure { min-width: 0; }
 .answer-content { color: var(--answer-text); }
 .answer-disclosure summary { width: 100%; display: flex; cursor: pointer; list-style: none; justify-content: space-between; padding-inline: 1.15rem; }
@@ -48,7 +47,11 @@ svg { flex: none; }
 .answer-disclosure[open] summary svg { transform: rotate(180deg); }
 .answer-panel { margin-top: 1rem; border-radius: 1rem; background: var(--answer-bg); border: 1px solid var(--answer-border); padding: clamp(1rem, 4vw, 1.6rem); }
 .answer-content { font-size: clamp(1.25rem, 3vw, 1.8rem); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.card-bottom { margin-top: .75rem; display: flex; justify-content: flex-end; }
+.card-bottom { margin-top: .75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.card-bottom .button { min-width: 0; min-height: 3rem; }
+.card-bottom .previous-button { justify-content: flex-start; }
+.card-bottom .next-button { justify-content: flex-end; }
+.card-bottom .previous-button:disabled { background: var(--surface-subtle); }
 .settings-layout { width: min(100% - 2.5rem, 65rem); margin-inline: auto; flex: 1; padding-block: clamp(1.25rem, 5vh, 3rem) 3rem; }
 .page-intro { margin-bottom: 1.8rem; }
 .page-intro h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.055em; line-height: 1.2; margin: 0; }
@@ -90,8 +93,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   .site-header { padding-block: .9rem; }
   .question-card, .settings-card { border-radius: 1rem; }
   .play-layout { justify-content: flex-start; padding-top: 1.3rem; }
-  .card-bottom { align-items: stretch; flex-direction: column; }
-  .next-button { width: 100%; }
+  .card-bottom { gap: .5rem; }
+  .card-bottom .button { padding-inline: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 @media (pointer: coarse) { .compact { min-height: 2.75rem; } }
