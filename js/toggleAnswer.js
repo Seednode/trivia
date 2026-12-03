@@ -14,6 +14,8 @@
     const cardMode = surface.dataset.mode === "card";
     if (!cardMode && (!disclosure || !answer || !popup || !summary)) return;
 
+    document.body.classList.add("edge-navigation");
+
     if (!cardMode) {
         document.body.classList.add("answer-enhanced");
         // Nonmodal: header links remain available.
@@ -129,6 +131,7 @@
             guide.hidden = !buttons.hidden;
         }
         previous.disabled = !storageAvailable || index <= 0;
+        clearEdgeHint();
         next.href = storageAvailable && index + 1 < trail.urls.length ? trail.urls[index + 1] : drawURL;
     }
 
@@ -176,6 +179,7 @@
         if (targetIndex < 0 || (direction < 0 && !storageAvailable)) return;
         const target = storageAvailable ? (trail.urls[targetIndex] || drawURL) : drawURL;
         navigating = true;
+        clearEdgeHint();
         if (storageAvailable) {
             writeTrail({...trail, pending: {
                 index: targetIndex, target, source: location.href, time: Date.now()
@@ -210,10 +214,63 @@
     const swipeExcluded = interactive + (cardMode ? ", summary:not(.trivia-row-question)" : ", summary");
     let suppressClickUntil = 0;
     let pointerStart = null;
+
+    // Hit-test the viewport's outer 10% in the play area. Do not place an
+    // invisible element over the page: native controls and scrolling keep
+    // receiving events, and the same surface supports taps and swipes.
+    function edgeDirection(event) {
+        if (!event.target.closest?.("#main") ||
+            event.target.closest?.(interactive + ", summary") ||
+            !Number.isFinite(event.clientX)) return 0;
+        const width = document.documentElement.clientWidth || window.innerWidth;
+        if (!width || event.clientX < 0 || event.clientX >= width) return 0;
+        if (event.clientX < width * .1) return -1;
+        if (event.clientX >= width * .9) return 1;
+        return 0;
+    }
+
+    function clearEdgeHint() {
+        delete document.body.dataset.edgeHint;
+    }
+
+    // Hover is a visual hint only; it cannot initiate navigation.
+    document.addEventListener("pointermove", event => {
+        const direction = event.pointerType === "mouse" && event.buttons === 0 &&
+            !navigating && !window.getSelection()?.toString() ? edgeDirection(event) : 0;
+        if (direction === 1 || (direction === -1 && !previous.disabled)) {
+            document.body.dataset.edgeHint = direction === -1 ? "previous" : "next";
+        } else {
+            clearEdgeHint();
+        }
+    }, {passive: true});
+    document.addEventListener("pointerout", event => {
+        if (!event.relatedTarget) clearEdgeHint();
+    }, {passive: true});
+    window.addEventListener("blur", clearEdgeHint);
+    window.addEventListener("scroll", clearEdgeHint, {passive: true});
+
+    // Capture edge clicks before either the single-question answer toggle
+    // or the card's native disclosure handler. A disabled previous zone
+    // consumes the tap without opening an answer or leaving the app.
+    document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.detail === 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+            navigating || Date.now() < suppressClickUntil ||
+            window.getSelection()?.toString()) return;
+        const direction = edgeDirection(event);
+        if (!direction) return;
+        event.preventDefault();
+        event.stopPropagation();
+        navigate(direction);
+    }, true);
     document.addEventListener("pointerdown", event => {
         dimGuide();
+        clearEdgeHint();
         pointerStart = event.isPrimary && event.button === 0
             ? {id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+        // A genuinely new primary press is not the synthetic click from a
+        // preceding drag. Allow deliberate taps immediately after a gesture.
+        if (pointerStart) suppressClickUntil = 0;
     }, {passive: true});
     document.addEventListener("pointermove", event => {
         if (pointerStart && event.pointerId === pointerStart.id &&
@@ -231,6 +288,7 @@
     }, {passive: true});
     document.addEventListener("pointercancel", () => {
         pointerStart = null;
+        clearEdgeHint();
         suppressClickUntil = Date.now() + 500;
     }, {passive: true});
 

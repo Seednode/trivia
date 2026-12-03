@@ -60,6 +60,51 @@ svg { flex: none; }
   padding-bottom: max(var(--play-bottom), calc(env(safe-area-inset-bottom) + 1rem));
   gap: clamp(1rem, 3vh, 2rem);
 }
+/* Keep the reading area and native controls clear of the edge-tap zones.
+   The same gutters apply to the answer overlay; the header is unchanged. */
+.edge-navigation .play-layout {
+  padding-inline-start: max(var(--play-gutter), 10%, calc(env(safe-area-inset-left) + 1rem));
+  padding-inline-end: max(var(--play-gutter), 10%, calc(env(safe-area-inset-right) + 1rem));
+}
+
+/* Noninteractive chevrons appear only when a mouse hovers over an available
+   edge. No transparent overlay competes with touch, selection or scrolling. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  .edge-navigation::before, .edge-navigation::after {
+    position: fixed;
+    z-index: 4;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: min(10vw, 5rem);
+    height: 3.5rem;
+    color: var(--muted);
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .edge-navigation::before {
+    content: "‹";
+    left: 0;
+    transform: translate(-.35rem, -50%);
+  }
+  .edge-navigation::after {
+    content: "›";
+    right: 0;
+    transform: translate(.35rem, -50%);
+  }
+  .edge-navigation[data-edge-hint="previous"]::before,
+  .edge-navigation[data-edge-hint="next"]::after {
+    opacity: .65;
+    transform: translate(0, -50%);
+  }
+  .edge-navigation[data-edge-hint] .play-layout { cursor: pointer; }
+}
+
 /* Bring the category and controls toward the center in single-question mode.
    Taper the extra inset on short screens to avoid unnecessary scrolling. */
 .play-layout:not(.card-layout) {
@@ -196,6 +241,10 @@ svg { flex: none; }
   background: var(--background);
   overflow: auto;
   overscroll-behavior: contain;
+}
+.edge-navigation.answer-enhanced .answer-panel {
+  padding-inline-start: max(var(--play-gutter), 10%, calc(env(safe-area-inset-left) + 1rem));
+  padding-inline-end: max(var(--play-gutter), 10%, calc(env(safe-area-inset-right) + 1rem));
 }
 .answer-enhanced .answer-disclosure:not([open]) .answer-panel { display: none; }
 .answer-enhanced .answer-popup {

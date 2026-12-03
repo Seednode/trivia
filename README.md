@@ -48,7 +48,9 @@ The interface uses Atkinson Hyperlegible Next, bundled locally under the [SIL Op
 
 ## Play modes
 
-The default question view displays one random question at a time. Select **Card mode** in the header (or visit `/card`) to draw up to six questions, one per randomly selected enabled category. Click or tap any question to reveal or hide its answer independently. Swipe left or press the right arrow to move to the next card; swipe right or press the left arrow to revisit a previous card. The optional navigation buttons setting applies to both modes. **Single mode** returns to the original interface.
+The default question view displays one random question at a time. Tap or click the center to reveal or hide its answer. In either play mode, tap/click the leftmost 10% of the play area to revisit the previous question or card, or the rightmost 10% to advance. Edge navigation leaves header links and native interactive controls alone. Swipes and arrow keys still work; on mouse-equipped devices, available edges show a subtle hover chevron.
+
+Select **Card mode** in the header (or visit `/card`) to draw up to six questions, one per randomly selected enabled category. Click or tap any question to reveal or hide its answer independently. Swipe left or press the right arrow to move to the next card; swipe right or press the left arrow to revisit a previous card. The optional navigation buttons setting applies to both modes. **Single mode** returns to the original interface.
 
 Cards respect category preferences, never repeat a category within the same card, and contain fewer questions if fewer than six categories are available. Individual card URLs can be shared or reloaded to revisit the same questions while they remain in the question database.
 
