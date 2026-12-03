@@ -207,9 +207,10 @@ func getQuestionTemplate() string {
             <div class="answer-content">{{.Answer}}</div>
           </div>
         </details>
-        <div class="card-bottom">
-          <a class="button secondary next-button" id="next-question" href="/" aria-keyshortcuts="N">Next question <span aria-hidden="true">→</span></a>
-        </div>
+        <nav class="card-bottom" aria-label="Question navigation">
+          <button type="button" class="button secondary previous-button" id="previous-question" aria-keyshortcuts="ArrowLeft" disabled><span aria-hidden="true">←</span> Previous</button>
+          <a class="button secondary next-button" id="next-question" href="/" aria-keyshortcuts="ArrowRight N">Next <span aria-hidden="true">→</span></a>
+        </nav>
       </article>
     </main>
   </body>

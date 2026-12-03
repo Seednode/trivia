@@ -30,7 +30,9 @@ func TestQuestionUI(t *testing.T) {
 			"/css/" + theme + ".css", ".footer {background-color:#925749;}",
 			"Art &amp; Culture", "(AC)", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"<details", "<summary", "id=\"answer\"", "id=\"next-question\"",
-			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"N\"",
+			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"ArrowRight N\"",
+			"id=\"previous-question\"", "aria-keyshortcuts=\"ArrowLeft\" disabled",
+			"aria-label=\"Question navigation\"",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
