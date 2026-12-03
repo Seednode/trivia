@@ -166,7 +166,7 @@ func getQuestionTemplate() string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="Description" content="A very basic trivia webapp." />
-    <title>Trivia — Random question</title>
+    <title>Trivia</title>
     <link rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <style>.footer {background-color:{{.Color}};}</style>
@@ -188,8 +188,7 @@ func getQuestionTemplate() string {
   <body class="play-page">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Trivia home">
-        <span class="brand-mark" aria-hidden="true">?</span>
-        <span>trivia<span class="brand-period">.</span></span>
+        <img class="brand-icon" src="/favicons/apple-touch-icon.webp" alt="" width="44" height="44" />
       </a>
       {{.Settings}}
     </header>
@@ -220,8 +219,8 @@ func getQuestionTemplate() string {
           <span class="guide-item" aria-hidden="true"><kbd>→</kbd><span>Next</span></span>
         </div>
         <div class="swipe-guide" role="img" aria-label="Swipe right for previous question; swipe left for next question.">
-          <span class="guide-item" aria-hidden="true"><svg width="38" height="26" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h29m-5-4 5 4-5 4"/><rect x="9" y="11" width="20" height="13" rx="3"/><path d="M16 20v-5m0 0c0-2 3-2 3 0v2m0 0 5 1"/></svg><span>Previous</span></span>
-          <span class="guide-item" aria-hidden="true"><svg width="38" height="26" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M34 5H5m5-4L5 5l5 4"/><rect x="9" y="11" width="20" height="13" rx="3"/><path d="M22 20v-5m0 0c0-2-3-2-3 0v2m0 0-5 1"/></svg><span>Next</span></span>
+          <span class="guide-item swipe-item" aria-hidden="true"><svg width="70" height="38" viewBox="0 0 70 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3" class="swipe-origin"/><path d="M16 10h34m-6-6 6 6-6 6"/><g transform="translate(54 2)"><path d="M0 22V8a2.5 2.5 0 0 1 5 0v7l7 2a4 4 0 0 1 3 4v4l-2 5H4l-5-6a2.5 2.5 0 0 1 3-4l3 2" fill="var(--background)" stroke-linejoin="round"/></g></svg><span class="swipe-direction">Swipe right</span><span>Previous</span></span>
+          <span class="guide-item swipe-item" aria-hidden="true"><svg width="70" height="38" viewBox="0 0 70 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="10" r="3" class="swipe-origin"/><path d="M54 10H20m6-6-6 6 6 6"/><g transform="translate(16 2)"><path d="M0 22V8a2.5 2.5 0 0 1 5 0v7l7 2a4 4 0 0 1 3 4v4l-2 5H4l-5-6a2.5 2.5 0 0 1 3-4l3 2" fill="var(--background)" stroke-linejoin="round"/></g></svg><span class="swipe-direction">Swipe left</span><span>Next</span></span>
         </div>
       </div>
     </main>

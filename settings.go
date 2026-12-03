@@ -62,7 +62,7 @@ func getSettingsTemplate() string {
   </head>
   <body class="settings-page">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Trivia home"><span class="brand-mark" aria-hidden="true">?</span><span>trivia<span class="brand-period">.</span></span></a>
+      <a class="brand" href="/" aria-label="Trivia home"><img class="brand-icon" src="/favicons/apple-touch-icon.webp" alt="" width="44" height="44" /></a>
       <a class="button secondary nav-button" href="/"> <span aria-hidden="true">←</span> Back</a>
     </header>
     <main class="settings-layout" id="main">
