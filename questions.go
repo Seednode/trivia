@@ -203,12 +203,14 @@ func getQuestionTemplate() string {
           <div class="question-content" id="question">{{.Question}}</div>
         </div>
         <details class="answer-disclosure" id="answer-disclosure">
-          <summary class="button primary" id="toggle-answer" aria-keyshortcuts="Space">
+          <summary class="button primary" id="toggle-answer" aria-keyshortcuts="Space" aria-controls="answer">
             <span class="show-label">Reveal answer</span><span class="hide-label">Hide answer</span>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
           <div class="answer-panel" id="answer">
-            <div class="answer-content">{{.Answer}}</div>
+            <div class="answer-popup" id="answer-popup">
+              <div class="answer-content">{{.Answer}}</div>
+            </div>
           </div>
         </details>
         <nav class="question-navigation" id="navigation-buttons" aria-label="Question navigation" {{if not .ShowNavigation}}hidden{{end}}>

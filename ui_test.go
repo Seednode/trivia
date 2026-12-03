@@ -29,7 +29,8 @@ func TestQuestionUI(t *testing.T) {
 		for _, expected := range []string{
 			"/css/" + theme + ".css", ".footer {background-color:#925749;}",
 			"Art &amp; Culture</span>", "What is &lt;b&gt;this&lt;/b&gt;?",
-			"<details", "<summary", "id=\"answer\"", "id=\"next-question\"",
+			"<details", "<summary", "id=\"answer\"", "id=\"answer-popup\"", "id=\"next-question\"",
+			"aria-controls=\"answer\"",
 			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"ArrowRight N\"",
 			"id=\"previous-question\"", "aria-keyshortcuts=\"ArrowLeft\" disabled",
 			"aria-label=\"Question navigation\" hidden",

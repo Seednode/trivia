@@ -7,7 +7,55 @@
     const surface = document.getElementById("main");
     const buttons = document.getElementById("navigation-buttons");
     const guide = document.getElementById("navigation-guide");
-    if (!disclosure || !previous || !next || !surface) return;
+    const answer = document.getElementById("answer");
+    const popup = document.getElementById("answer-popup");
+    const summary = document.getElementById("toggle-answer");
+    if (!disclosure || !previous || !next || !surface || !answer || !popup || !summary) return;
+
+    document.body.classList.add("answer-enhanced");
+    // Nonmodal: header links and optional navigation remain available.
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", "Answer");
+    popup.tabIndex = -1;
+
+    const guideKey = "trivia.guideSeen.v1";
+    function restoreGuide() {
+        try {
+            if (sessionStorage.getItem(guideKey) === "1") guide?.classList.add("guide-dimmed");
+        } catch {
+            // Fading still works for the current page without storage.
+        }
+    }
+    function dimGuide() {
+        if (!guide || guide.classList.contains("guide-dimmed")) return;
+        guide.classList.add("guide-dimmed");
+        try { sessionStorage.setItem(guideKey, "1"); } catch {}
+    }
+    restoreGuide();
+
+    let focusBeforeAnswer = null;
+    function setAnswer(open) {
+        if (open === disclosure.open) return;
+        if (open) focusBeforeAnswer = document.activeElement;
+        disclosure.open = open;
+        if (open) {
+            popup.focus({preventScroll: true});
+        } else if (popup.contains(document.activeElement)) {
+            if (focusBeforeAnswer && focusBeforeAnswer !== document.body) {
+                focusBeforeAnswer.focus({preventScroll: true});
+            } else {
+                popup.blur();
+            }
+        }
+    }
+
+    // Keep the native disclosure available to keyboard/assistive technology.
+    summary.addEventListener("click", event => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        dimGuide();
+        setAnswer(!disclosure.open);
+    });
 
     // The URL remains the server's canonical question URL. Keep the trail
     // in this tab only; a history entry records its position for reloads
@@ -107,6 +155,7 @@
     }
 
     function navigate(direction) {
+        dimGuide();
         if (navigating) return;
         const targetIndex = index + direction;
         if (targetIndex < 0 || (direction < 0 && !storageAvailable)) return;
@@ -123,7 +172,11 @@
     initialize();
     // BFCache restores old DOM and JS state; resync against the latest trail.
     window.addEventListener("pageshow", event => {
-        if (event.persisted) initialize();
+        if (event.persisted) {
+            initialize();
+            setAnswer(false);
+            restoreGuide();
+        }
     });
 
     previous.addEventListener("click", () => navigate(-1));
@@ -136,14 +189,55 @@
     });
 
     const editable = "input, select, textarea, [contenteditable], [role='textbox'], [role='slider'], [role='spinbutton'], video, audio";
+    const interactive = "a, button, summary, label, [role='button'], pre, table, " + editable;
+    let suppressClickUntil = 0;
+    let pointerStart = null;
+    document.addEventListener("pointerdown", event => {
+        dimGuide();
+        pointerStart = event.isPrimary && event.button === 0
+            ? {id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+    }, {passive: true});
+    document.addEventListener("pointermove", event => {
+        if (pointerStart && event.pointerId === pointerStart.id &&
+            Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 12) {
+            suppressClickUntil = Date.now() + 500;
+        }
+    }, {passive: true});
+    document.addEventListener("pointerup", event => {
+        if (pointerStart && event.pointerId === pointerStart.id) {
+            if (Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 12) {
+                suppressClickUntil = Date.now() + 500;
+            }
+            pointerStart = null;
+        }
+    }, {passive: true});
+    document.addEventListener("pointercancel", () => {
+        pointerStart = null;
+        suppressClickUntil = Date.now() + 500;
+    }, {passive: true});
+
+    document.addEventListener("click", event => {
+        dimGuide();
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+            event.metaKey || event.shiftKey || event.altKey || navigating ||
+            Date.now() < suppressClickUntil || event.target.closest?.(interactive) ||
+            window.getSelection()?.toString()) return;
+        setAnswer(!disclosure.open);
+    });
+
     document.addEventListener("keydown", event => {
+        if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey &&
+            !["Shift", "Control", "Alt", "Meta"].includes(event.key)) dimGuide();
         if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey ||
             event.altKey || event.shiftKey || event.target.closest?.(editable)) return;
-        if (event.key === " ") {
+        if (event.key === "Escape" && disclosure.open) {
+            event.preventDefault();
+            setAnswer(false);
+        } else if (event.key === " ") {
             // Focused native controls must keep their standard Space behavior.
             if (event.target.closest?.("a, button, summary, [role='button']")) return;
             event.preventDefault();
-            disclosure.open = !disclosure.open;
+            setAnswer(!disclosure.open);
         } else if (event.key === "ArrowLeft") {
             if (previous.disabled || event.target.closest?.("pre, table")) return;
             event.preventDefault();
@@ -157,9 +251,9 @@
 
     // Recognize horizontal single-finger gestures without preventing native
     // vertical scrolling, pinch zoom, text selection, or control activation.
-    const interactive = "a, button, summary, label, pre, table, " + editable;
     let touch = null;
-    surface.addEventListener("touchstart", event => {
+    document.addEventListener("touchstart", event => {
+        dimGuide();
         touch = null;
         if (event.touches.length !== 1 || event.target.closest?.(interactive) ||
             window.getSelection()?.toString()) return;
@@ -168,7 +262,7 @@
         if (finger.clientX < 24 || finger.clientX > window.innerWidth - 24) return;
         touch = {id: finger.identifier, x: finger.clientX, y: finger.clientY};
     }, {passive: true});
-    surface.addEventListener("touchmove", event => {
+    document.addEventListener("touchmove", event => {
         if (!touch) return;
         if (event.touches.length !== 1) {
             touch = null;
@@ -179,8 +273,8 @@
         const dy = Math.abs(finger.clientY - touch.y);
         if (finger.identifier !== touch.id || (dy > 20 && dy > dx)) touch = null;
     }, {passive: true});
-    surface.addEventListener("touchcancel", () => { touch = null; }, {passive: true});
-    surface.addEventListener("touchend", event => {
+    document.addEventListener("touchcancel", () => { touch = null; }, {passive: true});
+    document.addEventListener("touchend", event => {
         const start = touch;
         touch = null;
         if (!start || event.touches.length || window.getSelection()?.toString()) return;
@@ -189,6 +283,7 @@
         const dx = finger.clientX - start.x;
         const dy = finger.clientY - start.y;
         if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        suppressClickUntil = Date.now() + 500;
         if (dx < 0) navigate(1);
         else if (!previous.disabled) navigate(-1);
     }, {passive: true});
