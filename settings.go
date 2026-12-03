@@ -22,6 +22,7 @@ type SelectedCategories struct {
 }
 
 type CategoryToggle struct {
+	BackURL         string
 	ShowNavigation  bool
 	Version         string
 	Theme           string
@@ -63,7 +64,7 @@ func getSettingsTemplate() string {
   <body class="settings-page">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Trivia home">trivia</a>
-      <a class="button secondary nav-button" href="/"> <span aria-hidden="true">←</span> Back</a>
+      <a class="button secondary nav-button" href="{{if .BackURL}}{{.BackURL}}{{else}}/{{end}}"> <span aria-hidden="true">←</span> Back</a>
     </header>
     <main class="settings-layout" id="main">
       <div class="page-intro">
@@ -153,7 +154,13 @@ func serveSettingsPage(questions *Questions, tpl *template.Template, errorChanne
 			})
 		}
 
+		backURL := "/"
+		if r.URL.Query().Get("mode") == "card" {
+			backURL = "/card"
+		}
+
 		categoryToggle := CategoryToggle{
+			BackURL:         backURL,
 			Version:         ReleaseVersion,
 			Theme:           getTheme(r),
 			Categories:      options,
