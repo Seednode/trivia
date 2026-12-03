@@ -61,23 +61,20 @@ func getSettingsTemplate() string {
   <body class="settings-page">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Trivia home"><span class="brand-mark" aria-hidden="true">?</span><span>trivia<span class="brand-period">.</span></span></a>
-      <a class="button secondary nav-button" href="/"> <span aria-hidden="true">←</span> Back to trivia</a>
+      <a class="button secondary nav-button" href="/"> <span aria-hidden="true">←</span> Back</a>
     </header>
     <main class="settings-layout" id="main">
       <div class="page-intro">
-        <p class="eyebrow">Make it yours</p>
         <h1>Settings</h1>
-        <p>Choose what you want to play and how Trivia looks.</p>
       </div>
       <div class="settings-grid">
         <section class="settings-card" aria-labelledby="categories-heading">
           <div class="section-heading">
             <h2 id="categories-heading">Categories</h2>
-            <p>Choose which topics appear in your random questions.</p>
           </div>
           {{if .Categories}}
           <div class="category-toolbar">
-            <label class="search-label" for="category-search">Find a category</label>
+            <label class="sr-only" for="category-search">Search categories</label>
             <input type="search" id="category-search" placeholder="Search categories…" autocomplete="off" />
             <div class="selection-tools">
               <span class="selection-count" id="category-count" aria-live="polite"></span>
@@ -98,13 +95,12 @@ func getSettingsTemplate() string {
             <p class="status" id="category-status" role="status"></p>
           </div>
           {{else}}
-          <p class="empty-state">No categories are available yet. Load some questions to get started.</p>
+          <p class="empty-state">No categories are available yet.</p>
           {{end}}
         </section>
         <section class="settings-card theme-card" aria-labelledby="theme-heading">
           <div class="section-heading">
             <h2 id="theme-heading">Appearance</h2>
-            <p>Pick the theme that feels most comfortable.</p>
           </div>
           <fieldset class="theme-options">
             <legend class="sr-only">Color theme</legend>

@@ -30,9 +30,15 @@ func TestQuestionUI(t *testing.T) {
 			"/css/" + theme + ".css", ".footer {background-color:#925749;}",
 			"Art &amp; Culture", "(AC)", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"<details", "<summary", "id=\"answer\"", "id=\"next-question\"",
+			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"N\"",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
+			}
+		}
+		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code"} {
+			if strings.Contains(rendered.String(), unwanted) {
+				t.Errorf("unexpected nonessential copy %q", unwanted)
 			}
 		}
 		if strings.Contains(rendered.String(), "id=\"settings-link\"") {
@@ -61,6 +67,11 @@ func TestSettingsUI(t *testing.T) {
 	} {
 		if !strings.Contains(rendered.String(), expected) {
 			t.Errorf("missing %q", expected)
+		}
+	}
+	for _, unwanted := range []string{"Make it yours", "Choose what you want to play", "Choose which topics", "Pick the theme"} {
+		if strings.Contains(rendered.String(), unwanted) {
+			t.Errorf("unexpected nonessential copy %q", unwanted)
 		}
 	}
 	if strings.Contains(rendered.String(), "<script>") {

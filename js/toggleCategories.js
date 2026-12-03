@@ -23,8 +23,7 @@
         count.textContent = selected + " of " + boxes.length + " selected";
         save.disabled = saving || selected === 0 || !dirty;
         if (!saving) {
-            if (selected === 0) message("Select at least one category to save.", true);
-            else if (dirty) message("Unsaved changes");
+            if (selected === 0) message("Select at least one category.", true);
             else message("");
         }
     }
@@ -66,7 +65,7 @@
             saved = selection;
             message("Categories saved.");
         } catch {
-            message("Could not save categories. Please try again.", true);
+            message("Could not save categories.", true);
         } finally {
             saving = false;
             boxes.forEach(box => { box.disabled = false; });

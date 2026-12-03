@@ -4,9 +4,7 @@
 const disclosure = document.getElementById("answer-disclosure");
 const question = document.getElementById("question");
 const next = document.getElementById("next-question");
-const shortcuts = document.getElementById("keyboard-shortcuts");
 if (disclosure && question && next) {
-    if (shortcuts) shortcuts.hidden = false;
     question.dataset.clickable = "";
     question.addEventListener("click", event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
