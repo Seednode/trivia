@@ -1,6 +1,20 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/css/AtkinsonHyperlegibleNext.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/css/AtkinsonHyperlegibleNext-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
 /* Shared, dependency-free visual system. Theme values live in the two theme files. */
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--background); color: var(--content); font: 100%/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+html { background: var(--background); color: var(--content); font: 100%/1.55 "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif; }
 body { min-height: 100vh; min-height: 100dvh; margin: 0; display: flex; flex-direction: column; }
 [hidden] { display: none !important; }
 a { color: var(--accent); text-underline-offset: .2em; }
@@ -179,7 +193,7 @@ svg { flex: none; }
   padding-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
   padding-left: max(var(--play-gutter), calc(env(safe-area-inset-left) + 1rem));
   padding-right: max(var(--play-gutter), calc(env(safe-area-inset-right) + 1rem));
-  background: rgba(0, 0, 0, .94);
+  background: var(--background);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -196,7 +210,12 @@ svg { flex: none; }
   padding: clamp(1.5rem, 5vw, 3rem);
   outline: none;
 }
-.answer-enhanced .site-header { position: relative; z-index: 3; }
+.answer-enhanced .site-header { position: relative; z-index: 3; background: var(--background); }
+/* Hide the content without removing its layout space. The opaque backdrop
+   also covers the guide and any content that explicitly overrides visibility. */
+.answer-enhanced:has(.answer-disclosure[open]) :is(.question-category, .question-body) {
+  visibility: hidden;
+}
 .answer-enhanced .question-navigation:not([hidden]) { position: relative; z-index: 3; }
 .answer-enhanced:has(.answer-disclosure[open]) .question-navigation { z-index: auto; }
 .question-navigation { max-width: var(--control-width); margin-top: .75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
@@ -210,7 +229,7 @@ svg { flex: none; }
 .keyboard-guide { display: flex; }
 .swipe-guide { display: none; }
 .guide-item { display: flex; flex-direction: column; align-items: center; gap: .35rem; min-width: 4rem; }
-.guide-item kbd { display: grid; place-items: center; width: 2.25rem; height: 1.85rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: .4rem; background: var(--surface); color: var(--content); font: 600 1rem/1 system-ui, sans-serif; }
+.guide-item kbd { display: grid; place-items: center; width: 2.25rem; height: 1.85rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: .4rem; background: var(--surface); color: var(--content); font: 600 1rem/1 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
 .guide-item svg { color: var(--content); }
 .swipe-guide { gap: clamp(1.5rem, 8vw, 3.5rem); }
 .swipe-item { min-width: 6rem; gap: .15rem; }
