@@ -42,6 +42,10 @@ Is mayonnaise an instrument?|No, <em>Patrick</em>, mayonnaise is not an instrume
 [...]
 ```
 
+## Typography
+
+The interface uses Atkinson Hyperlegible Next, bundled locally under the [SIL Open Font License 1.1](css/AtkinsonHyperlegibleNext-OFL.txt). The normal and italic variable fonts are from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext), sourced from the [upstream font project](https://github.com/googlefonts/atkinson-hyperlegible-next/tree/7925f50f649b3813257faf2f4c0b381011f434f1). No external font requests are needed.
+
 ## Play modes
 
 The default question view displays one random question at a time. Select **Card mode** in the header (or visit `/card`) to draw up to six questions, one per randomly selected enabled category. Click or tap any question to reveal or hide its answer independently. Swipe left or press the right arrow to move to the next card; swipe right or press the left arrow to revisit a previous card. The optional navigation buttons setting applies to both modes. **Single mode** returns to the original interface.

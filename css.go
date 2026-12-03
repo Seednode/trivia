@@ -23,12 +23,20 @@ func serveCss(errorChannel chan<- error) httprouter.Handle {
 
 		data, err := css.ReadFile(fname)
 		if err != nil {
+			http.NotFound(w, r)
 			return
 		}
 
 		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 
-		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch {
+		case strings.HasSuffix(fname, ".ttf"):
+			w.Header().Set("Content-Type", "font/ttf")
+		case strings.HasSuffix(fname, ".txt"):
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		default:
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		}
 
 		w.Header().Add("Content-Security-Policy", "default-src 'self'")
 
