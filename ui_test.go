@@ -21,27 +21,28 @@ func TestQuestionUI(t *testing.T) {
 		var rendered bytes.Buffer
 		q := Question{
 			Theme: theme, Question: "What is <b>this</b>?", Answer: "An answer",
-			Category: "Art & Culture", Color: "#925749", Abbreviation: "(AC)",
+			Category: "Art & Culture", Color: "#925749",
 		}
 		if err := tpl.Execute(&rendered, q); err != nil {
 			t.Fatal(err)
 		}
 		for _, expected := range []string{
 			"/css/" + theme + ".css", ".footer {background-color:#925749;}",
-			"Art &amp; Culture", "(AC)", "What is &lt;b&gt;this&lt;/b&gt;?",
+			"Art &amp; Culture</span>", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"<details", "<summary", "id=\"answer\"", "id=\"next-question\"",
 			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"ArrowRight N\"",
 			"id=\"previous-question\"", "aria-keyshortcuts=\"ArrowLeft\" disabled",
 			"aria-label=\"Question navigation\" hidden",
 			"id=\"navigation-guide\" hidden", "Swipe right for previous question",
 			"Left arrow: previous question", "<noscript>", "<title>Trivia</title>",
-			"src=\"/favicons/apple-touch-icon.webp\"", "Swipe right</span>", "Swipe left</span>",
+			"aria-label=\"Trivia home\">\n        trivia\n", "Swipe right</span>", "Swipe left</span>",
+			"viewport-fit=cover", "class=\"question-stage\"", "class=\"question-body\"", "class=\"question-category\"",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
 			}
 		}
-		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code", "Random question</title>", "brand-mark", "brand-period"} {
+		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code", "Random question</title>", "brand-mark", "brand-period", "question-card", "card-top", "card-bottom", "brand-icon", "(AC)"} {
 			if strings.Contains(rendered.String(), unwanted) {
 				t.Errorf("unexpected nonessential copy %q", unwanted)
 			}
@@ -80,13 +81,13 @@ func TestSettingsUI(t *testing.T) {
 		"id=\"category-search\"", "value=\"lightMode\" checked",
 		"id=\"category-status\"", "id=\"theme-status\"",
 		"id=\"show-navigation\"", "Show navigation buttons",
-		"src=\"/favicons/apple-touch-icon.webp\"",
+		"aria-label=\"Trivia home\">trivia</a>",
 	} {
 		if !strings.Contains(rendered.String(), expected) {
 			t.Errorf("missing %q", expected)
 		}
 	}
-	for _, unwanted := range []string{"Make it yours", "Choose what you want to play", "Choose which topics", "Pick the theme", "brand-mark", "brand-period"} {
+	for _, unwanted := range []string{"Make it yours", "Choose what you want to play", "Choose which topics", "Pick the theme", "brand-mark", "brand-period", "brand-icon"} {
 		if strings.Contains(rendered.String(), unwanted) {
 			t.Errorf("unexpected nonessential copy %q", unwanted)
 		}
