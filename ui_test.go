@@ -36,12 +36,13 @@ func TestQuestionUI(t *testing.T) {
 			"id=\"navigation-guide\" hidden", "Swipe right for previous question",
 			"Left arrow: previous question", "<noscript>", "<title>Trivia</title>",
 			"src=\"/favicons/apple-touch-icon.webp\"", "Swipe right</span>", "Swipe left</span>",
+			"viewport-fit=cover", "class=\"question-stage\"", "class=\"question-body\"", "class=\"question-category\"",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
 			}
 		}
-		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code", "Random question</title>", "brand-mark", "brand-period"} {
+		for _, unwanted := range []string{"Think of your answer", "Random question</span>", "The answer</p>", "keyboard-shortcuts", "Source code", "Random question</title>", "brand-mark", "brand-period", "question-card", "card-top", "card-bottom"} {
 			if strings.Contains(rendered.String(), unwanted) {
 				t.Errorf("unexpected nonessential copy %q", unwanted)
 			}

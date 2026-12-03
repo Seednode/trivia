@@ -164,7 +164,7 @@ func getQuestionTemplate() string {
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="Description" content="A very basic trivia webapp." />
     <title>Trivia</title>
     <link rel="stylesheet" href="/css/{{.Theme}}.css" />
@@ -193,11 +193,13 @@ func getQuestionTemplate() string {
       {{.Settings}}
     </header>
     <main class="play-layout" id="main">
-      <article class="question-card" aria-label="Question">
-        <div class="card-top">
+      <article class="question-stage" aria-label="Question">
+        <div class="question-category">
           <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span><span>{{if .Category}}{{.Category}}{{else}}General{{end}} {{.Abbreviation}}</span></span>
         </div>
-        <div class="question-content" id="question">{{.Question}}</div>
+        <div class="question-body">
+          <div class="question-content" id="question">{{.Question}}</div>
+        </div>
         <details class="answer-disclosure" id="answer-disclosure">
           <summary class="button primary" id="toggle-answer" aria-keyshortcuts="Space">
             <span class="show-label">Reveal answer</span><span class="hide-label">Hide answer</span>
@@ -207,11 +209,11 @@ func getQuestionTemplate() string {
             <div class="answer-content">{{.Answer}}</div>
           </div>
         </details>
-        <nav class="card-bottom" id="navigation-buttons" aria-label="Question navigation" {{if not .ShowNavigation}}hidden{{end}}>
+        <nav class="question-navigation" id="navigation-buttons" aria-label="Question navigation" {{if not .ShowNavigation}}hidden{{end}}>
           <button type="button" class="button secondary previous-button" id="previous-question" aria-keyshortcuts="ArrowLeft" disabled><span aria-hidden="true">←</span> Previous</button>
           <a class="button secondary next-button" id="next-question" href="/" aria-keyshortcuts="ArrowRight N">Next <span aria-hidden="true">→</span></a>
         </nav>
-        {{if not .ShowNavigation}}<noscript><div class="card-bottom fallback-navigation"><a class="button secondary next-button" href="/">Next <span aria-hidden="true">→</span></a></div></noscript>{{end}}
+        {{if not .ShowNavigation}}<noscript><div class="question-navigation fallback-navigation"><a class="button secondary next-button" href="/">Next <span aria-hidden="true">→</span></a></div></noscript>{{end}}
       </article>
       <div class="navigation-guide" id="navigation-guide" hidden>
         <div class="keyboard-guide" role="img" aria-label="Left arrow: previous question. Right arrow: next question.">
