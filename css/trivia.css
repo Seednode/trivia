@@ -46,6 +46,18 @@ svg { flex: none; }
   padding-bottom: max(var(--play-bottom), calc(env(safe-area-inset-bottom) + 1rem));
   gap: clamp(1rem, 3vh, 2rem);
 }
+/* Bring the category and controls toward the center in single-question mode.
+   Taper the extra inset on short screens to avoid unnecessary scrolling. */
+.play-layout:not(.card-layout) {
+  --single-inset: clamp(0px, calc((100vh - 35rem) / 3), 5vh);
+  padding-top: calc(clamp(.75rem, 3vh, 2rem) + var(--single-inset));
+  padding-bottom: calc(max(var(--play-bottom), calc(env(safe-area-inset-bottom) + 1rem)) + var(--single-inset));
+}
+@supports (height: 100dvh) {
+  .play-layout:not(.card-layout) {
+    --single-inset: clamp(0px, calc((100dvh - 35rem) / 3), 5dvh);
+  }
+}
 .settings-card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 1.5rem; min-width: 0; }
 .question-stage {
   --reading-width: 64rem;
@@ -193,6 +205,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 @media (max-height: 35rem) {
   .play-page { --play-bottom: 1rem; }
   .play-layout { gap: .8rem; padding-top: .5rem; }
+  .play-layout:not(.card-layout) { --single-inset: 0px; padding-top: .5rem; }
   .question-body { padding-block: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
