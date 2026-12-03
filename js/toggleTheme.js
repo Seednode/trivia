@@ -1,39 +1,42 @@
-function toggleTheme() {
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", window.location.href + "/theme/" + document.querySelector('input[name="theme"]:checked').value, true);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.send("");
+"use strict";
 
-    handleHardReload(window.location.href);
-}
-
-async function handleHardReload(url) {
-    await fetch(url, {
-        headers: {
-            Pragma: 'no-cache',
-            Expires: '-1',
-            'Cache-Control': 'no-cache',
-        },
+(() => {
+    const save = document.getElementById("set-theme");
+    if (!save) return;
+    const status = document.getElementById("theme-status");
+    const radios = [...document.querySelectorAll('input[name="theme"]')];
+    let saved = radios.find(radio => radio.checked)?.value;
+    let saving = false;
+    function selected() { return radios.find(radio => radio.checked)?.value; }
+    function update() {
+        save.disabled = saving || !selected() || selected() === saved;
+    }
+    radios.forEach(radio => radio.addEventListener("change", () => {
+        status.textContent = selected() === saved ? "" : "Unsaved changes";
+        status.dataset.state = "";
+        update();
+    }));
+    save.addEventListener("click", async () => {
+        const value = selected();
+        if (saving || !value || value === saved) return;
+        saving = true;
+        radios.forEach(radio => { radio.disabled = true; });
+        update();
+        status.textContent = "Saving…";
+        status.dataset.state = "";
+        try {
+            const response = await fetch("/settings/theme/" + encodeURIComponent(value), {method: "POST"});
+            if (!response.ok) throw new Error("Unable to save");
+            // Reload only after the server has persisted the cookie.
+            window.location.reload();
+            return;
+        } catch {
+            status.textContent = "Could not save appearance. Please try again.";
+            status.dataset.state = "error";
+            saving = false;
+            radios.forEach(radio => { radio.disabled = false; });
+            update();
+        }
     });
-    window.location.href = url;
-    
-    window.location.reload();
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    document.getElementById('set-theme')
-    .addEventListener('click', toggleTheme);
-})
-
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-}
-
-var colorTheme = getCookie("colorTheme");
-if (colorTheme == "lightMode") {
-    document.getElementById('light-mode').checked = true;
-} else {
-    document.getElementById('dark-mode').checked = true;
-}
+    update();
+})();
