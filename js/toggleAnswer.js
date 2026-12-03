@@ -5,6 +5,8 @@
     const previous = document.getElementById("previous-question");
     const next = document.getElementById("next-question");
     const surface = document.getElementById("main");
+    const buttons = document.getElementById("navigation-buttons");
+    const guide = document.getElementById("navigation-guide");
     if (!disclosure || !previous || !next || !surface) return;
 
     // The URL remains the server's canonical question URL. Keep the trail
@@ -61,6 +63,16 @@
     }
 
     function syncControls() {
+        // Read the saved preference again when a page is restored from BFCache.
+        // A blocked cookie API falls back to the server-rendered visibility.
+        if (buttons && guide) {
+            try {
+                buttons.hidden = !document.cookie.split(";").some(cookie => cookie.trim() === "showNavigationButtons=on");
+            } catch {
+                // Keep the server-rendered preference.
+            }
+            guide.hidden = !buttons.hidden;
+        }
         previous.disabled = !storageAvailable || index <= 0;
         next.href = storageAvailable && index + 1 < trail.urls.length ? trail.urls[index + 1] : "/";
     }

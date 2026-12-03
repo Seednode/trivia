@@ -51,3 +51,8 @@ func getTheme(r *http.Request) string {
 
 	return "lightMode"
 }
+
+// Navigation buttons are opt-in; gestures and keyboard shortcuts are the default.
+func getNavigationButtons(r *http.Request) bool {
+	return getCookie(r, "showNavigationButtons") == "on"
+}
