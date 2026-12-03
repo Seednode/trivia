@@ -32,7 +32,9 @@ func TestQuestionUI(t *testing.T) {
 			"<details", "<summary", "id=\"answer\"", "id=\"next-question\"",
 			"aria-keyshortcuts=\"Space\"", "aria-keyshortcuts=\"ArrowRight N\"",
 			"id=\"previous-question\"", "aria-keyshortcuts=\"ArrowLeft\" disabled",
-			"aria-label=\"Question navigation\"",
+			"aria-label=\"Question navigation\" hidden",
+			"id=\"navigation-guide\" hidden", "Swipe right for previous question",
+			"Left arrow: previous question", "<noscript>",
 		} {
 			if !strings.Contains(rendered.String(), expected) {
 				t.Errorf("theme %s: missing %q", theme, expected)
@@ -45,6 +47,16 @@ func TestQuestionUI(t *testing.T) {
 		}
 		if strings.Contains(rendered.String(), "id=\"settings-link\"") {
 			t.Error("settings link should be absent when disabled")
+		}
+
+		rendered.Reset()
+		q.ShowNavigation = true
+		if err := tpl.Execute(&rendered, q); err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(rendered.String(), "aria-label=\"Question navigation\" hidden") ||
+			strings.Contains(rendered.String(), "<noscript>") {
+			t.Error("enabled navigation must render visible controls without the fallback")
 		}
 	}
 }
@@ -66,6 +78,7 @@ func TestSettingsUI(t *testing.T) {
 		"name=\"Art &amp; Culture\" checked", "&lt;script&gt;",
 		"id=\"category-search\"", "value=\"lightMode\" checked",
 		"id=\"category-status\"", "id=\"theme-status\"",
+		"id=\"show-navigation\"", "Show navigation buttons",
 	} {
 		if !strings.Contains(rendered.String(), expected) {
 			t.Errorf("missing %q", expected)
@@ -75,6 +88,9 @@ func TestSettingsUI(t *testing.T) {
 		if strings.Contains(rendered.String(), unwanted) {
 			t.Errorf("unexpected nonessential copy %q", unwanted)
 		}
+	}
+	if strings.Contains(rendered.String(), "id=\"show-navigation\" checked") {
+		t.Error("navigation buttons should be disabled by default")
 	}
 	if strings.Contains(rendered.String(), "<script>") {
 		t.Error("category markup must be escaped")
@@ -103,6 +119,33 @@ func TestThemeSettingsValidation(t *testing.T) {
 		cookies := w.Result().Cookies()
 		if w.Code != http.StatusOK || len(cookies) != 1 || cookies[0].Value != theme {
 			t.Errorf("theme %s was not saved", theme)
+		}
+	}
+}
+
+func TestNavigationSettings(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	if getNavigationButtons(r) {
+		t.Fatal("navigation buttons must default to off")
+	}
+	for _, mode := range []string{"on", "off", "invalid"} {
+		w := httptest.NewRecorder()
+		serveNavigationSettings()(w, r, httprouter.Params{{Key: "mode", Value: mode}})
+		cookies := w.Result().Cookies()
+		if mode == "invalid" {
+			if w.Code != http.StatusBadRequest || len(cookies) != 0 {
+				t.Error("invalid mode must not set a cookie")
+			}
+			continue
+		}
+		if w.Code != http.StatusNoContent || len(cookies) != 1 || cookies[0].Value != mode {
+			t.Errorf("navigation mode %s was not saved", mode)
+			continue
+		}
+		request := httptest.NewRequest(http.MethodGet, "/", nil)
+		request.AddCookie(cookies[0])
+		if getNavigationButtons(request) != (mode == "on") {
+			t.Errorf("navigation mode %s was not read correctly", mode)
 		}
 	}
 }

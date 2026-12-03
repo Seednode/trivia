@@ -53,14 +53,15 @@ var (
 )
 
 type Question struct {
-	Abbreviation any
-	Version      string
-	Theme        string
-	Question     any
-	Answer       any
-	Category     Category
-	Color        string
-	Settings     any
+	ShowNavigation  bool
+	Abbreviation    any
+	Version         string
+	Theme           string
+	Question        any
+	Answer          any
+	Category        Category
+	Color           string
+	Settings        any
 }
 
 type Trivia struct {
@@ -195,7 +196,7 @@ func getQuestionTemplate() string {
     <main class="play-layout" id="main">
       <article class="question-card" aria-label="Question">
         <div class="card-top">
-          <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span>{{if .Category}}{{.Category}}{{else}}General{{end}} {{.Abbreviation}}</span>
+          <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span><span>{{if .Category}}{{.Category}}{{else}}General{{end}} {{.Abbreviation}}</span></span>
         </div>
         <div class="question-content" id="question">{{.Question}}</div>
         <details class="answer-disclosure" id="answer-disclosure">
@@ -207,11 +208,22 @@ func getQuestionTemplate() string {
             <div class="answer-content">{{.Answer}}</div>
           </div>
         </details>
-        <nav class="card-bottom" aria-label="Question navigation">
+        <nav class="card-bottom" id="navigation-buttons" aria-label="Question navigation" {{if not .ShowNavigation}}hidden{{end}}>
           <button type="button" class="button secondary previous-button" id="previous-question" aria-keyshortcuts="ArrowLeft" disabled><span aria-hidden="true">←</span> Previous</button>
           <a class="button secondary next-button" id="next-question" href="/" aria-keyshortcuts="ArrowRight N">Next <span aria-hidden="true">→</span></a>
         </nav>
+        {{if not .ShowNavigation}}<noscript><div class="card-bottom fallback-navigation"><a class="button secondary next-button" href="/">Next <span aria-hidden="true">→</span></a></div></noscript>{{end}}
       </article>
+      <div class="navigation-guide" id="navigation-guide" hidden>
+        <div class="keyboard-guide" role="img" aria-label="Left arrow: previous question. Right arrow: next question.">
+          <span class="guide-item" aria-hidden="true"><kbd>←</kbd><span>Previous</span></span>
+          <span class="guide-item" aria-hidden="true"><kbd>→</kbd><span>Next</span></span>
+        </div>
+        <div class="swipe-guide" role="img" aria-label="Swipe right for previous question; swipe left for next question.">
+          <span class="guide-item" aria-hidden="true"><svg width="38" height="26" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h29m-5-4 5 4-5 4"/><rect x="9" y="11" width="20" height="13" rx="3"/><path d="M16 20v-5m0 0c0-2 3-2 3 0v2m0 0 5 1"/></svg><span>Previous</span></span>
+          <span class="guide-item" aria-hidden="true"><svg width="38" height="26" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M34 5H5m5-4L5 5l5 4"/><rect x="9" y="11" width="20" height="13" rx="3"/><path d="M22 20v-5m0 0c0-2-3-2-3 0v2m0 0-5 1"/></svg><span>Next</span></span>
+        </div>
+      </div>
     </main>
   </body>
 </html>`
@@ -536,14 +548,15 @@ func serveQuestion(questions *Questions, colors map[Category]Color, tpl *templat
 		}
 
 		question := Question{
-			Abbreviation: abbreviation,
-			Version:      ReleaseVersion,
-			Theme:        getTheme(r),
-			Question:     "",
-			Answer:       "",
-			Category:     Category(""),
-			Color:        color.Hex,
-			Settings:     "",
+			Abbreviation:    abbreviation,
+			Version:         ReleaseVersion,
+			Theme:           getTheme(r),
+			Question:        "",
+			Answer:          "",
+			Category:        Category(""),
+			ShowNavigation:  getNavigationButtons(r),
+			Color:           color.Hex,
+			Settings:        "",
 		}
 
 		switch {

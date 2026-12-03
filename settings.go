@@ -22,9 +22,10 @@ type SelectedCategories struct {
 }
 
 type CategoryToggle struct {
-	Version    string
-	Theme      string
-	Categories []CategoryOption
+	ShowNavigation  bool
+	Version         string
+	Theme           string
+	Categories      []CategoryOption
 }
 
 type CategoryOption struct {
@@ -42,6 +43,7 @@ func getSettingsTemplate() string {
     <title>Trivia — Settings</title>
     <script src="/js/toggleCategories.js" defer></script>
 	<script src="/js/toggleTheme.js" defer></script>
+    <script src="/js/toggleNavigation.js" defer></script>
     <link id="theme-stylesheet" rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.webp" />
@@ -119,6 +121,11 @@ func getSettingsTemplate() string {
             <button type="button" id="set-theme" class="button primary">Save appearance</button>
             <p class="status" id="theme-status" role="status"></p>
           </div>
+          <div class="navigation-setting">
+            <h3>Navigation</h3>
+            <label class="choice navigation-choice" for="show-navigation"><span>Show navigation buttons</span><input type="checkbox" id="show-navigation" {{if .ShowNavigation}}checked{{end}} /></label>
+            <p class="status" id="navigation-status" role="status"></p>
+          </div>
         </section>
       </div>
       <noscript><p class="empty-state">Enable JavaScript to save your settings.</p></noscript>
@@ -147,9 +154,10 @@ func serveSettingsPage(questions *Questions, tpl *template.Template, errorChanne
 		}
 
 		categoryToggle := CategoryToggle{
-			Version:    ReleaseVersion,
-			Theme:      getTheme(r),
-			Categories: options,
+			Version:         ReleaseVersion,
+			Theme:           getTheme(r),
+			Categories:      options,
+			ShowNavigation:  getNavigationButtons(r),
 		}
 
 		err := tpl.Execute(w, categoryToggle)
@@ -226,6 +234,19 @@ func serveThemeSettings() httprouter.Handle {
 	}
 }
 
+func serveNavigationSettings() httprouter.Handle {
+	return func(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+		mode := p.ByName("mode")
+		if mode != "on" && mode != "off" {
+			http.Error(w, "Invalid navigation setting", http.StatusBadRequest)
+			return
+		}
+
+		setCookie("showNavigationButtons", mode, w)
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 func registerSettingsPage(mux *httprouter.Router, questions *Questions, errorChannel chan<- error) {
 	template, err := template.New("settings").Parse(getSettingsTemplate())
 	if err != nil {
@@ -237,4 +258,5 @@ func registerSettingsPage(mux *httprouter.Router, questions *Questions, errorCha
 	mux.GET("/settings", serveSettingsPage(questions, template, errorChannel))
 	mux.POST("/settings/categories", serveCategorySettings(questions, errorChannel))
 	mux.POST("/settings/theme/:theme", serveThemeSettings())
+	mux.POST("/settings/navigation/:mode", serveNavigationSettings())
 }
