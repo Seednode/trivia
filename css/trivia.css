@@ -171,6 +171,7 @@ svg { flex: none; }
   z-index: 2;
   inset: 0;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   max-width: none;
   margin: 0;
