@@ -10,13 +10,17 @@
     const answer = document.getElementById("answer");
     const popup = document.getElementById("answer-popup");
     const summary = document.getElementById("toggle-answer");
-    if (!disclosure || !previous || !next || !surface || !answer || !popup || !summary) return;
+    if (!previous || !next || !surface) return;
+    const cardMode = surface.dataset.mode === "card";
+    if (!cardMode && (!disclosure || !answer || !popup || !summary)) return;
 
-    document.body.classList.add("answer-enhanced");
-    // Nonmodal: header links and optional navigation remain available.
-    popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", "Answer");
-    popup.tabIndex = -1;
+    if (!cardMode) {
+        document.body.classList.add("answer-enhanced");
+        // Nonmodal: header links remain available.
+        popup.setAttribute("role", "dialog");
+        popup.setAttribute("aria-label", "Answer");
+        popup.tabIndex = -1;
+    }
 
     const guideKey = "trivia.guideSeen.v1";
     function restoreGuide() {
@@ -35,7 +39,7 @@
 
     let focusBeforeAnswer = null;
     function setAnswer(open) {
-        if (open === disclosure.open) return;
+        if (cardMode || open === disclosure.open) return;
         if (open) focusBeforeAnswer = document.activeElement;
         disclosure.open = open;
         if (open) {
@@ -50,7 +54,7 @@
     }
 
     // Keep the native disclosure available to keyboard/assistive technology.
-    summary.addEventListener("click", event => {
+    summary?.addEventListener("click", event => {
         if (event.defaultPrevented) return;
         event.preventDefault();
         dimGuide();
@@ -60,8 +64,11 @@
     // The URL remains the server's canonical question URL. Keep the trail
     // in this tab only; a history entry records its position for reloads
     // and browser Back/Forward. Never use browser Back to leave the app.
-    const storageKey = "trivia.questionTrail.v1";
-    const isQuestionURL = url => typeof url === "string" && /^\/q\/[^/?#]+$/.test(url);
+    const storageKey = cardMode ? "trivia.cardTrail.v1" : "trivia.questionTrail.v1";
+    const drawURL = cardMode ? "/card" : "/";
+    const entryKey = cardMode ? "triviaCard" : "triviaQuestion";
+    const routePattern = cardMode ? /^\/card\/[^/?#]+$/ : /^\/q\/[^/?#]+$/;
+    const isQuestionURL = url => typeof url === "string" && routePattern.test(url);
     const validTrail = value => value && typeof value.id === "string" &&
         Array.isArray(value.urls) && value.urls.length > 0 && value.urls.every(isQuestionURL);
     let trail;
@@ -101,7 +108,7 @@
         if (!pending || !Number.isInteger(pending.index) ||
             Date.now() - pending.time > 30000 || pending.index < 0 ||
             pending.index > saved.urls.length) return false;
-        if (pending.target === "/") {
+        if (pending.target === drawURL) {
             if (pending.index !== saved.urls.length) return false;
         } else if (saved.urls[pending.index] !== location.pathname ||
             pending.target !== location.pathname) return false;
@@ -122,12 +129,12 @@
             guide.hidden = !buttons.hidden;
         }
         previous.disabled = !storageAvailable || index <= 0;
-        next.href = storageAvailable && index + 1 < trail.urls.length ? trail.urls[index + 1] : "/";
+        next.href = storageAvailable && index + 1 < trail.urls.length ? trail.urls[index + 1] : drawURL;
     }
 
     function rememberEntry() {
         try {
-            history.replaceState({...history.state, triviaQuestion: {id: trail.id, index}}, "");
+            history.replaceState({...history.state, [entryKey]: {id: trail.id, index}}, "");
         } catch {
             // The controls still work when history state is unavailable.
         }
@@ -135,15 +142,23 @@
 
     function initialize() {
         navigating = false;
+        if (!isQuestionURL(location.pathname)) {
+            trail = freshTrail();
+            trail.urls = [];
+            index = -1;
+            storageAvailable = false;
+            syncControls();
+            return;
+        }
         const saved = readTrail();
-        const entry = history.state?.triviaQuestion;
+        const entry = history.state?.[entryKey];
         if (entryMatches(entry, saved)) {
             trail = saved;
             index = entry.index;
         } else if (!entry && saved && matchesPending(saved.pending, saved)) {
             trail = saved;
             index = saved.pending.index;
-            if (saved.pending.target === "/") trail.urls.push(location.pathname);
+            if (saved.pending.target === drawURL) trail.urls.push(location.pathname);
         } else {
             trail = freshTrail();
             index = 0;
@@ -159,7 +174,7 @@
         if (navigating) return;
         const targetIndex = index + direction;
         if (targetIndex < 0 || (direction < 0 && !storageAvailable)) return;
-        const target = trail.urls[targetIndex] || "/";
+        const target = storageAvailable ? (trail.urls[targetIndex] || drawURL) : drawURL;
         navigating = true;
         if (storageAvailable) {
             writeTrail({...trail, pending: {
@@ -189,7 +204,10 @@
     });
 
     const editable = "input, select, textarea, [contenteditable], [role='textbox'], [role='slider'], [role='spinbutton'], video, audio";
-    const interactive = "a, button, summary, label, [role='button'], pre, table, " + editable;
+    const interactive = "a, button, label, [role='button'], pre, table, " + editable;
+    // Card rows are native summaries, so horizontal swipes can start on the
+    // question itself. Other interactive content still keeps native behavior.
+    const swipeExcluded = interactive + (cardMode ? ", summary:not(.trivia-row-question)" : ", summary");
     let suppressClickUntil = 0;
     let pointerStart = null;
     document.addEventListener("pointerdown", event => {
@@ -216,11 +234,22 @@
         suppressClickUntil = Date.now() + 500;
     }, {passive: true});
 
+    // A touch swipe or drag must not also toggle a native card disclosure.
+    document.addEventListener("click", event => {
+        if (cardMode && event.target.closest?.(".trivia-row-question") &&
+            (navigating || (event.detail !== 0 && Date.now() < suppressClickUntil) ||
+                window.getSelection()?.toString())) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+
     document.addEventListener("click", event => {
         dimGuide();
+        if (cardMode) return;
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
             event.metaKey || event.shiftKey || event.altKey || navigating ||
-            Date.now() < suppressClickUntil || event.target.closest?.(interactive) ||
+            Date.now() < suppressClickUntil || event.target.closest?.(interactive + ", summary") ||
             window.getSelection()?.toString()) return;
         setAnswer(!disclosure.open);
     });
@@ -230,10 +259,10 @@
             !["Shift", "Control", "Alt", "Meta"].includes(event.key)) dimGuide();
         if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey ||
             event.altKey || event.shiftKey || event.target.closest?.(editable)) return;
-        if (event.key === "Escape" && disclosure.open) {
+        if (!cardMode && event.key === "Escape" && disclosure.open) {
             event.preventDefault();
             setAnswer(false);
-        } else if (event.key === " ") {
+        } else if (!cardMode && event.key === " ") {
             // Focused native controls must keep their standard Space behavior.
             if (event.target.closest?.("a, button, summary, [role='button']")) return;
             event.preventDefault();
@@ -255,7 +284,7 @@
     document.addEventListener("touchstart", event => {
         dimGuide();
         touch = null;
-        if (event.touches.length !== 1 || event.target.closest?.(interactive) ||
+        if (event.touches.length !== 1 || event.target.closest?.(swipeExcluded) ||
             window.getSelection()?.toString()) return;
         const finger = event.touches[0];
         // Leave screen-edge gestures to the browser/OS.

@@ -112,14 +112,26 @@ func TestCardUI(t *testing.T) {
 		for _, expected := range []string{
 			"/css/" + theme + ".css", "fill=\"#925749\"", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"A &lt;script&gt; tag", "href=\"/card\"", "href=\"/settings?mode=card\"",
-			"Single mode", "New card",
+			"Single mode", "<noscript>", "id=\"main\" data-mode=\"card\"",
+			"id=\"navigation-buttons\" aria-label=\"Card navigation\" hidden",
+			"id=\"previous-question\"", "id=\"next-question\"", "src=\"/js/toggleAnswer.js\"",
 		} {
 			if !strings.Contains(page, expected) {
 				t.Errorf("missing %q", expected)
 			}
 		}
+		if strings.Count(page, "New card") != 1 || !strings.Contains(page, "<noscript><a class=\"button primary new-card\"") {
+			t.Error("new card button must be a no-script fallback only")
+		}
 		if strings.Count(page, "<details class=\"trivia-row\">") != 2 {
 			t.Error("expected two independent, initially closed disclosures")
+		}
+		rendered.Reset()
+		if err := tpl.Execute(&rendered, CardPage{Theme: theme, Rows: rows, ShowNavigation: true}); err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(rendered.String(), "aria-label=\"Card navigation\" hidden") || strings.Contains(rendered.String(), "New card") {
+			t.Error("optional navigation buttons should be visible without the fallback")
 		}
 	}
 
