@@ -165,7 +165,7 @@ func getQuestionTemplate() string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="Description" content="A very basic trivia webapp." />
-    <title>Trivia v{{.Version}}</title>
+    <title>Trivia — Random question</title>
     <link rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <style>.footer {background-color:{{.Color}};}</style>
@@ -184,13 +184,39 @@ func getQuestionTemplate() string {
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/favicons/apple-touch-icon.webp" />
   </head>
-  <body>
-  {{.Settings}}
-    <p id="hint">(Click on the question to load a new one)</p>
-    <a href="/"><p id="question">{{.Question}}</p></a>
-    <button id="toggle-answer">Show Answer</button>
-    <div id="answer"><p>{{.Answer}}</p></div>
-    <div class="footer"><p>{{.Category}} {{.Abbreviation}}</p></div>
+  <body class="play-page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Trivia home">
+        <span class="brand-mark" aria-hidden="true">?</span>
+        <span>trivia<span class="brand-period">.</span></span>
+      </a>
+      {{.Settings}}
+    </header>
+    <main class="play-layout" id="main">
+      <article class="question-card" aria-labelledby="question-label">
+        <div class="card-top">
+          <span class="eyebrow" id="question-label">Random question</span>
+          <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span>{{if .Category}}{{.Category}}{{else}}General{{end}} {{.Abbreviation}}</span>
+        </div>
+        <div class="question-content" id="question">{{.Question}}</div>
+        <details class="answer-disclosure" id="answer-disclosure">
+          <summary class="button primary" id="toggle-answer">
+            <span class="show-label">Reveal answer</span><span class="hide-label">Hide answer</span>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer-panel" id="answer">
+            <p class="eyebrow">The answer</p>
+            <div class="answer-content">{{.Answer}}</div>
+          </div>
+        </details>
+        <div class="card-bottom">
+          <span class="keyboard-hint" id="hint">Think of your answer, then reveal it.</span>
+          <a class="button secondary next-button" id="next-question" href="/">Next question <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <p class="play-note" id="keyboard-shortcuts" hidden><kbd>Space</kbd> Reveal / hide <span class="shortcut-separator">·</span> <kbd>N</kbd> Next question</p>
+    </main>
+    <footer class="site-footer"><span>Trivia v{{.Version}}</span><a href="https://github.com/Seednode/trivia">Source code <span aria-hidden="true">↗</span></a></footer>
   </body>
 </html>`
 }
@@ -544,7 +570,7 @@ func serveQuestion(questions *Questions, colors map[Category]Color, tpl *templat
 		}
 
 		if settings {
-			question.Settings = template.HTML("<p id=\"settings-link\"><a href=\"/settings\">Settings</a></p>")
+			question.Settings = template.HTML("<a class=\"button secondary nav-button\" id=\"settings-link\" href=\"/settings\">Settings <span aria-hidden=\"true\">⚙</span></a>")
 		}
 
 		err := tpl.Execute(w, question)

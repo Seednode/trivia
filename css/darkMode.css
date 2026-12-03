@@ -1,7 +1,19 @@
 :root {
-    --background: #002b36;
-    --highlight: #073642;
-    --comment: #586e75;
-    --content: #839496;
-    --emphasis: #93a1a1;
+  color-scheme: dark;
+  --background: #111321;
+  --surface: #1b1e30;
+  --surface-subtle: #25293d;
+  --content: #f0f1fb;
+  --muted: #b0b7ce;
+  --border: #383e56;
+  --accent: #b7a7ff;
+  --accent-hover: #cbbfff;
+  --on-accent: #21164b;
+  --accent-soft: #30294c;
+  --focus: #c4b2ff;
+  --answer-bg: #17362e;
+  --answer-border: #315c4b;
+  --answer-text: #a5e5c7;
+  --danger: #ffb4bf;
+  --shadow: 0 18px 65px rgba(0, 0, 0, .23), 0 2px 8px rgba(0, 0, 0, .16);
 }

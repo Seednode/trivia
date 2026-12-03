@@ -24,7 +24,12 @@ type SelectedCategories struct {
 type CategoryToggle struct {
 	Version    string
 	Theme      string
-	Categories any
+	Categories []CategoryOption
+}
+
+type CategoryOption struct {
+	Name    string
+	Checked bool
 }
 
 func getSettingsTemplate() string {
@@ -34,10 +39,10 @@ func getSettingsTemplate() string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="Description" content="A very basic trivia webapp." />
-    <title>Trivia v{{.Version}}</title>
+    <title>Trivia — Settings</title>
     <script src="/js/toggleCategories.js" defer></script>
 	<script src="/js/toggleTheme.js" defer></script>
-    <link rel="stylesheet" href="/css/{{.Theme}}.css" />
+    <link id="theme-stylesheet" rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.webp" />
     <link rel="icon" type="image/webp" sizes="32x32" href="/favicons/favicon-32x32.webp" />
@@ -53,40 +58,76 @@ func getSettingsTemplate() string {
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/favicons/apple-touch-icon.webp" />
   </head>
-  <body>
-    <p id="settings-link"><a href="/">Back to homepage</a></p>
-	<div class="settings-container">
-  	  <div class="settings-wrapper">
-        <div class="settings-section">
-          <h2>Categories</h2>
-	      <ul>
-{{.Categories}}
+  <body class="settings-page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Trivia home"><span class="brand-mark" aria-hidden="true">?</span><span>trivia<span class="brand-period">.</span></span></a>
+      <a class="button secondary nav-button" href="/"> <span aria-hidden="true">←</span> Back to trivia</a>
+    </header>
+    <main class="settings-layout" id="main">
+      <div class="page-intro">
+        <p class="eyebrow">Make it yours</p>
+        <h1>Settings</h1>
+        <p>Choose what you want to play and how Trivia looks.</p>
+      </div>
+      <div class="settings-grid">
+        <section class="settings-card" aria-labelledby="categories-heading">
+          <div class="section-heading">
+            <h2 id="categories-heading">Categories</h2>
+            <p>Choose which topics appear in your random questions.</p>
+          </div>
+          {{if .Categories}}
+          <div class="category-toolbar">
+            <label class="search-label" for="category-search">Find a category</label>
+            <input type="search" id="category-search" placeholder="Search categories…" autocomplete="off" />
+            <div class="selection-tools">
+              <span class="selection-count" id="category-count" aria-live="polite"></span>
+              <div class="select-buttons">
+                <button type="button" id="select-all" class="button secondary compact">Select all</button>
+                <button type="button" id="select-none" class="button secondary compact">Clear all</button>
+              </div>
+            </div>
+          </div>
+          <ul class="category-list" id="category-list">
+            {{range .Categories}}
+            <li><label class="choice"><input type="checkbox" name="{{.Name}}" {{if .Checked}}checked{{end}}/><span>{{.Name}}</span></label></li>
+            {{end}}
           </ul>
-	    </div>
-		<div class="select-buttons">
-	      <button id="select-none" class="settings-select">Select None</button>
-	      <button id="select-all" class="settings-select">Select All</button>
-		</div>
-	    <button id="set-categories" class="settings-submit">Submit</button>
+          <p id="no-category-results" class="empty-state" hidden>No matching categories.</p>
+          <div class="settings-actions">
+            <button type="button" id="set-categories" class="button primary">Save categories</button>
+            <p class="status" id="category-status" role="status"></p>
+          </div>
+          {{else}}
+          <p class="empty-state">No categories are available yet. Load some questions to get started.</p>
+          {{end}}
+        </section>
+        <section class="settings-card theme-card" aria-labelledby="theme-heading">
+          <div class="section-heading">
+            <h2 id="theme-heading">Appearance</h2>
+            <p>Pick the theme that feels most comfortable.</p>
+          </div>
+          <fieldset class="theme-options">
+            <legend class="sr-only">Color theme</legend>
+            <label class="theme-choice">
+              <input type="radio" id="light-mode" name="theme" value="lightMode" {{if eq .Theme "lightMode"}}checked{{end}} />
+              <span class="theme-preview preview-light" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-name">Light</span>
+            </label>
+            <label class="theme-choice">
+              <input type="radio" id="dark-mode" name="theme" value="darkMode" {{if eq .Theme "darkMode"}}checked{{end}} />
+              <span class="theme-preview preview-dark" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-name">Dark</span>
+            </label>
+          </fieldset>
+          <div class="settings-actions">
+            <button type="button" id="set-theme" class="button primary">Save appearance</button>
+            <p class="status" id="theme-status" role="status"></p>
+          </div>
+        </section>
       </div>
-
-      <div class="settings-wrapper">
- 	    <div class="settings-section">
-	      <h2>Theme</h2>
-		    <div class="theme-options">
-              <label for="light-mode">
-			    <input type="radio" id="light-mode" name="theme" value="lightMode" />
-		        Light mode
-			  </label>
-			  <label for="dark-mode">
-		        <input type="radio" id="dark-mode" name="theme" value="darkMode" />
-		        Dark mode</label>
-			  </label>
-			</div>
-	    </div>
-	    <button id="set-theme" class="settings-submit">Submit</button>
-      </div>
-	</div>
+      <noscript><p class="empty-state">Enable JavaScript to save your settings.</p></noscript>
+    </main>
+    <footer class="site-footer"><span>Trivia v{{.Version}}</span><a href="https://github.com/Seednode/trivia">Source code <span aria-hidden="true">↗</span></a></footer>
   </body>
 </html>`
 }
@@ -99,22 +140,20 @@ func serveSettingsPage(questions *Questions, tpl *template.Template, errorChanne
 
 		securityHeaders(w)
 
-		var toggles strings.Builder
-
 		selected := getCategories(r, questions)
+		options := make([]CategoryOption, 0)
 
-		for _, j := range questions.CategoryStrings() {
-			if slices.Contains(selected, j) {
-				toggles.WriteString(fmt.Sprintf("            <li><label><input type=\"checkbox\" name=\"%s\" checked>%s</label></li>\n", j, j))
-			} else {
-				toggles.WriteString(fmt.Sprintf("            <li><label><input type=\"checkbox\" name=\"%s\">%s</label></li>\n", j, j))
-			}
+		for _, category := range questions.CategoryStrings() {
+			options = append(options, CategoryOption{
+				Name:    category,
+				Checked: slices.Contains(selected, category),
+			})
 		}
 
 		categoryToggle := CategoryToggle{
 			Version:    ReleaseVersion,
 			Theme:      getTheme(r),
-			Categories: template.HTML(toggles.String()),
+			Categories: options,
 		}
 
 		err := tpl.Execute(w, categoryToggle)
@@ -128,8 +167,9 @@ func serveCategorySettings(questions *Questions, errorChannel chan<- error) http
 	return func(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 		startTime := time.Now()
 
-		data, err := io.ReadAll(r.Body)
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if err != nil {
+			http.Error(w, "Unable to read category settings", http.StatusBadRequest)
 			errorChannel <- err
 
 			return
@@ -138,6 +178,7 @@ func serveCategorySettings(questions *Questions, errorChannel chan<- error) http
 		var selected SelectedCategories
 		err = json.Unmarshal(data, &selected)
 		if err != nil {
+			http.Error(w, "Invalid category settings", http.StatusBadRequest)
 			errorChannel <- err
 
 			return
@@ -172,7 +213,13 @@ func serveThemeSettings() httprouter.Handle {
 	return func(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 		startTime := time.Now()
 
-		setCookie("colorTheme", p.ByName("theme"), w)
+		theme := p.ByName("theme")
+		if theme != "lightMode" && theme != "darkMode" {
+			http.Error(w, "Invalid theme", http.StatusBadRequest)
+			return
+		}
+
+		setCookie("colorTheme", theme, w)
 
 		if verbose {
 			fmt.Printf("%s | %s => %s\n",
