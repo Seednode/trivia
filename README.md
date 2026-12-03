@@ -42,6 +42,12 @@ Is mayonnaise an instrument?|No, <em>Patrick</em>, mayonnaise is not an instrume
 [...]
 ```
 
+## Play modes
+
+The default question view displays one random question at a time. Select **Card mode** in the header (or visit `/card`) to draw up to six questions, one per randomly selected enabled category. Click or tap any question to reveal or hide its answer independently. **New card** draws another set; **Single mode** returns to the original interface.
+
+Cards respect category preferences, never repeat a category within the same card, and contain fewer questions if fewer than six categories are available. Individual card URLs can be shared or reloaded to revisit the same questions while they remain in the question database.
+
 ## Exporting
 If the `--export` flag is passed, an additional `/export` endpoint is registered.
 

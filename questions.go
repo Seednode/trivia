@@ -189,7 +189,10 @@ func getQuestionTemplate() string {
       <a class="brand" href="/" aria-label="Trivia home">
         trivia
       </a>
-      {{.Settings}}
+      <div class="play-header-actions">
+        <a class="button secondary nav-button" href="/card">Card mode</a>
+        {{.Settings}}
+      </div>
     </header>
     <main class="play-layout" id="main">
       <article class="question-stage" aria-label="Question">
@@ -604,4 +607,5 @@ func registerQuestions(mux *httprouter.Router, colors map[Category]Color, questi
 	mux.GET("/", serveHome(questions))
 	mux.GET("/q/*id", serveQuestion(questions, colors, template, errorChannel))
 	mux.GET("/categories", serveCategories(questions, errorChannel))
+	registerCards(mux, colors, questions, errorChannel)
 }
