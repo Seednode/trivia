@@ -135,12 +135,77 @@ svg { flex: none; }
   text-align: center;
 }
 .answer-content { font-size: clamp(1.4rem, min(4vw, 5vh), 2.75rem); font-weight: 600; line-height: 1.36; overflow-wrap: anywhere; text-wrap: balance; }
+/* The native disclosure is the fallback when scripting is unavailable.
+   With scripting, remove it from layout so answer visibility cannot move the question. */
+.answer-enhanced .answer-disclosure {
+  position: absolute;
+  width: 0;
+  height: 0;
+  max-width: none;
+  margin: 0;
+}
+.answer-enhanced .answer-disclosure > summary {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.answer-enhanced .answer-disclosure > summary:focus-visible {
+  z-index: 4;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  width: min(80vw, 20rem);
+  height: auto;
+  min-height: 3rem;
+  margin: 0;
+  padding: .65rem 1rem;
+  clip-path: none;
+}
+.answer-enhanced .answer-panel {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  max-width: none;
+  margin: 0;
+  padding-top: max(5rem, calc(env(safe-area-inset-top) + 4rem));
+  padding-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
+  padding-left: max(var(--play-gutter), calc(env(safe-area-inset-left) + 1rem));
+  padding-right: max(var(--play-gutter), calc(env(safe-area-inset-right) + 1rem));
+  background: rgba(0, 0, 0, .48);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.answer-enhanced .answer-disclosure:not([open]) .answer-panel { display: none; }
+.answer-enhanced .answer-popup {
+  width: min(100%, 56rem);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  outline: none;
+}
+.answer-enhanced .site-header { position: relative; z-index: 3; }
+.answer-enhanced .question-navigation:not([hidden]) { position: relative; z-index: 3; }
+.answer-enhanced:has(.answer-disclosure[open]) .question-navigation { z-index: auto; }
 .question-navigation { max-width: var(--control-width); margin-top: .75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .question-navigation .button { min-width: 0; min-height: 3rem; }
 .question-navigation .previous-button, .question-navigation .next-button { justify-content: center; }
 .question-navigation .previous-button:disabled { background: var(--surface-subtle); }
 .fallback-navigation { grid-template-columns: 1fr; }
-.navigation-guide { color: var(--muted); font-size: .78rem; text-align: center; user-select: none; flex: none; }
+.navigation-guide { color: var(--muted); font-size: .78rem; text-align: center; user-select: none; flex: none; transition: opacity .35s ease; }
+.navigation-guide.guide-dimmed { opacity: .5; }
 .keyboard-guide, .swipe-guide { align-items: center; justify-content: center; gap: 2rem; }
 .keyboard-guide { display: flex; }
 .swipe-guide { display: none; }
