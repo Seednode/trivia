@@ -27,7 +27,7 @@ func TestQuestionUI(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, expected := range []string{
-			"/css/" + theme + ".css", ".footer {background-color:#925749;}",
+			"/css/" + theme + ".css", "rel=\"preload\" href=\"/css/AtkinsonHyperlegibleNext.ttf?v=92a357554bdc\" as=\"font\" type=\"font/ttf\" crossorigin=\"anonymous\"", ".footer {background-color:#925749;}",
 			"Art &amp; Culture</span>", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"<details", "<summary", "id=\"answer\"", "id=\"answer-popup\"", "id=\"next-question\"",
 			"aria-controls=\"answer\"",
@@ -82,6 +82,7 @@ func TestSettingsUI(t *testing.T) {
 		"id=\"category-search\"", "value=\"lightMode\" checked",
 		"id=\"category-status\"", "id=\"theme-status\"",
 		"id=\"show-navigation\"", "Show navigation buttons",
+		"rel=\"preload\" href=\"/css/AtkinsonHyperlegibleNext.ttf?v=92a357554bdc\" as=\"font\" type=\"font/ttf\" crossorigin=\"anonymous\"",
 		"aria-label=\"Trivia home\">trivia</a>",
 	} {
 		if !strings.Contains(rendered.String(), expected) {

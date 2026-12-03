@@ -42,6 +42,7 @@ func getSettingsTemplate() string {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="Description" content="A very basic trivia webapp." />
     <title>Trivia — Settings</title>
+    <link rel="preload" href="/css/AtkinsonHyperlegibleNext.ttf?v=92a357554bdc" as="font" type="font/ttf" crossorigin="anonymous" />
     <script src="/js/toggleCategories.js" defer></script>
 	<script src="/js/toggleTheme.js" defer></script>
     <script src="/js/toggleNavigation.js" defer></script>

@@ -44,7 +44,7 @@ Is mayonnaise an instrument?|No, <em>Patrick</em>, mayonnaise is not an instrume
 
 ## Typography
 
-The interface uses Atkinson Hyperlegible Next, bundled locally under the [SIL Open Font License 1.1](css/AtkinsonHyperlegibleNext-OFL.txt). The normal and italic variable fonts are from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext), sourced from the [upstream font project](https://github.com/googlefonts/atkinson-hyperlegible-next/tree/7925f50f649b3813257faf2f4c0b381011f434f1). No external font requests are needed.
+The interface uses Atkinson Hyperlegible Next, bundled locally under the [SIL Open Font License 1.1](css/AtkinsonHyperlegibleNext-OFL.txt). The normal and italic variable fonts are from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext), sourced from the [upstream font project](https://github.com/googlefonts/atkinson-hyperlegible-next/tree/7925f50f649b3813257faf2f4c0b381011f434f1). No external font requests are needed. The regular font is preloaded on all pages; both fonts have versioned URLs and long-lived browser caching. The interface uses optional font display to avoid visible late font swaps on slow connections. When updating a bundled font, update its version token in the stylesheet, preload links, cache handler, and tests.
 
 ## Play modes
 

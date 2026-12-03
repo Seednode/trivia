@@ -110,7 +110,7 @@ func TestCardUI(t *testing.T) {
 		}
 		page := rendered.String()
 		for _, expected := range []string{
-			"/css/" + theme + ".css", "fill=\"#925749\"", "What is &lt;b&gt;this&lt;/b&gt;?",
+			"/css/" + theme + ".css", "rel=\"preload\" href=\"/css/AtkinsonHyperlegibleNext.ttf?v=92a357554bdc\" as=\"font\" type=\"font/ttf\" crossorigin=\"anonymous\"", "fill=\"#925749\"", "What is &lt;b&gt;this&lt;/b&gt;?",
 			"A &lt;script&gt; tag", "href=\"/card\"", "href=\"/settings?mode=card\"",
 			"Single mode", "<noscript>", "id=\"main\" data-mode=\"card\"",
 			"id=\"navigation-buttons\" aria-label=\"Card navigation\" hidden",
