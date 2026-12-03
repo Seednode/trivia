@@ -12,8 +12,8 @@ h1, h2, p { margin: 0; }
 svg { flex: none; }
 .site-header, .site-footer { width: min(100% - 2.5rem, 70rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .site-header { padding-block: 1.4rem; }
-.brand { display: inline-flex; align-items: center; justify-content: center; border-radius: .65rem; text-decoration: none; }
-.brand-icon { display: block; width: 2.75rem; height: 2.75rem; object-fit: contain; }
+.brand { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: .65rem; color: var(--content); font-size: clamp(1.5rem, 3vw, 1.85rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; text-decoration: none; }
+.brand:hover { color: var(--accent); }
 .site-footer { margin-top: auto; padding-block: 1.25rem; font-size: .78rem; color: var(--muted); border-top: 1px solid var(--border); }
 .site-footer a { color: inherit; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }

@@ -54,7 +54,6 @@ var (
 
 type Question struct {
 	ShowNavigation  bool
-	Abbreviation    any
 	Version         string
 	Theme           string
 	Question        any
@@ -188,14 +187,14 @@ func getQuestionTemplate() string {
   <body class="play-page">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Trivia home">
-        <img class="brand-icon" src="/favicons/apple-touch-icon.webp" alt="" width="44" height="44" />
+        trivia
       </a>
       {{.Settings}}
     </header>
     <main class="play-layout" id="main">
       <article class="question-stage" aria-label="Question">
         <div class="question-category">
-          <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span><span>{{if .Category}}{{.Category}}{{else}}General{{end}} {{.Abbreviation}}</span></span>
+          <span class="category-tag"><span class="footer category-dot" aria-hidden="true"></span><span>{{if .Category}}{{.Category}}{{else}}General{{end}}</span></span>
         </div>
         <div class="question-body">
           <div class="question-content" id="question">{{.Question}}</div>
@@ -542,14 +541,7 @@ func serveQuestion(questions *Questions, colors map[Category]Color, tpl *templat
 
 		securityHeaders(w)
 
-		var abbreviation = ""
-
-		if color.Abbreviation != "" {
-			abbreviation = fmt.Sprintf("(%s)", color.Abbreviation)
-		}
-
 		question := Question{
-			Abbreviation:    abbreviation,
 			Version:         ReleaseVersion,
 			Theme:           getTheme(r),
 			Question:        "",
