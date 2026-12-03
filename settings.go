@@ -42,7 +42,7 @@ func getSettingsTemplate() string {
     <title>Trivia — Settings</title>
     <script src="/js/toggleCategories.js" defer></script>
 	<script src="/js/toggleTheme.js" defer></script>
-    <link rel="stylesheet" href="/css/{{.Theme}}.css" />
+    <link id="theme-stylesheet" rel="stylesheet" href="/css/{{.Theme}}.css" />
 	<link rel="stylesheet" href="/css/trivia.css" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.webp" />
     <link rel="icon" type="image/webp" sizes="32x32" href="/favicons/favicon-32x32.webp" />

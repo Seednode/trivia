@@ -27,12 +27,14 @@
         try {
             const response = await fetch("/settings/theme/" + encodeURIComponent(value), {method: "POST"});
             if (!response.ok) throw new Error("Unable to save");
-            // Reload only after the server has persisted the cookie.
-            window.location.reload();
-            return;
+            // Apply the saved theme without discarding unsaved category edits.
+            document.getElementById("theme-stylesheet").href = "/css/" + value + ".css";
+            saved = value;
+            status.textContent = "Appearance saved.";
         } catch {
             status.textContent = "Could not save appearance. Please try again.";
             status.dataset.state = "error";
+        } finally {
             saving = false;
             radios.forEach(radio => { radio.disabled = false; });
             update();
